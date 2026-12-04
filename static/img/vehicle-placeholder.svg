@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Imagem de veículo indisponível</title>
+  <desc id="desc">Ilustração minimalista de um carro em uma estrada.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1a3033"/><stop offset="1" stop-color="#405452"/></linearGradient>
+  </defs>
+  <rect width="1200" height="700" fill="url(#bg)"/>
+  <circle cx="915" cy="145" r="78" fill="#c8ab78" opacity=".8"/>
+  <path d="M0 520c210-85 360-45 585-8s402 45 615-30v218H0z" fill="#18282b"/>
+  <path d="m300 455 90-142c19-30 47-49 83-55l190-33c47-8 92 5 124 39l110 119 89 29c27 9 44 31 44 60v70H280v-49c0-17 6-29 20-38z" fill="#d3b47a"/>
+  <path d="m469 318-72 116h285V249l-111 19c-47 8-80 23-102 50zm252-66v182h222l-105-115c-24-26-50-37-84-33z" fill="#eff0e9" opacity=".9"/>
+  <circle cx="450" cy="537" r="63" fill="#111c1f"/><circle cx="450" cy="537" r="30" fill="#c8ab78"/>
+  <circle cx="867" cy="537" r="63" fill="#111c1f"/><circle cx="867" cy="537" r="30" fill="#c8ab78"/>
+</svg>

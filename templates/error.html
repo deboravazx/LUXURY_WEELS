@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} | Luxury Wheels{% endblock %}
+{% block content %}
+<section class="empty-state error-state">
+  <p class="eyebrow eyebrow-dark">{{ code }}</p>
+  <h1>Não foi possível concluir.</h1>
+  <p>{{ message }}</p>
+  <a href="{{ url_for('home') }}" class="btn btn-dark-green">Voltar ao início</a>
+</section>
+{% endblock %}

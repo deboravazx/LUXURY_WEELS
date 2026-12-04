@@ -1,125 +1,52 @@
 {% extends "base.html" %}
-{% block title %}Minhas Reservas - Luxury Wheels{% endblock %}
+{% block title %}Minhas reservas | Luxury Wheels{% endblock %}
 {% block content %}
-
-<div class="fade-in">
-  <h2 class="mb-4">
-    <i class="bi bi-calendar-check-fill" style="color: var(--secondary-color);"></i>
-    Minhas Reservas
-  </h2>
-
-  {% if reservations %}
-    <div class="stats-card mb-4 zoom-in">
-      <h5 class="mb-3">
-        <i class="bi bi-graph-up"></i> Resumo das Reservas
-      </h5>
-      <div class="row">
-        <div class="col-md-4">
-          <div class="stats-item">
-            <div class="stats-icon pulse-animation">
-              <i class="bi bi-bookmark-check"></i>
-            </div>
-            <div>
-              <div class="stats-value counter" data-target="{{ total_reservas }}">0</div>
-              <div>Total de Reservas</div>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="stats-item">
-            <div class="stats-icon pulse-animation">
-              <i class="bi bi-cash-coin"></i>
-            </div>
-            <div>
-              <div class="stats-value">€ {{ "%.2f"|format(total_gasto) }}</div>
-              <div>Valor Total Gasto</div>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="stats-item">
-            <div class="stats-icon">
-              <i class="bi bi-calendar-event"></i>
-            </div>
-            <div>
-              <div class="stats-value" style="font-size: 1.2rem;">{{ ultima_data or "N/A" }}</div>
-              <div>Última Reserva</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="mb-4">
-      <a href="{{ url_for('export_reservations') }}" class="btn btn-success btn-lg">
-        <i class="bi bi-file-earmark-spreadsheet"></i> Exportar Relatório CSV
-      </a>
-      <small class="text-muted d-block mt-2">
-        <i class="bi bi-info-circle"></i> O arquivo incluirá todas as suas reservas com detalhes completos
-      </small>
-    </div>
-
-    <div class="row">
-      {% for r in reservations %}
-        <div class="col-md-6 mb-4 scroll-reveal">
-          <div class="card reservation-item">
-            {% if vehicles[r.vehicle_id].image_url %}
-              <img src="{{ vehicles[r.vehicle_id].image_url }}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="{{ vehicles[r.vehicle_id].brand }}" onerror="this.src='https://via.placeholder.com/400x200?text=Sem+Imagem'">
-            {% endif %}
-            
+<section class="page-heading">
+  <p class="eyebrow eyebrow-dark">SUA CONTA</p>
+  <h1>Minhas reservas</h1>
+  <p>Consulte seus períodos, atualize as datas ou exporte o resumo.</p>
+</section>
+{% if reservations %}
+  <section class="reservation-summary">
+    <div><span>Reservas</span><strong>{{ total_reservas }}</strong></div>
+    <div><span>Total reservado</span><strong>€ {{ "%.2f"|format(total_gasto) }}</strong></div>
+    <div><span>Próxima referência</span><strong>{{ ultima_data or "—" }}</strong></div>
+  </section>
+  <div class="d-flex justify-content-end my-4">
+    <a href="{{ url_for('export_reservations') }}" class="btn btn-dark-green"><i class="bi bi-download" aria-hidden="true"></i> Baixar CSV</a>
+  </div>
+  <div class="row g-4">
+    {% for reservation in reservations %}
+      {% set vehicle = vehicles.get(reservation.vehicle_id) %}
+      {% if vehicle %}
+        <div class="col-md-6">
+          <article class="card reservation-card h-100">
+            {% set image_url = vehicle.image_url|safe_image_url %}
+            <img src="{{ image_url or url_for('static', filename='img/vehicle-placeholder.svg') }}" data-fallback="{{ url_for('static', filename='img/vehicle-placeholder.svg') }}" class="reservation-image" alt="{{ vehicle.brand }} {{ vehicle.model }}" loading="lazy">
             <div class="card-body">
-              <h5 class="card-title">
-                <i class="bi bi-car-front-fill" style="color: var(--secondary-color);"></i>
-                {{ vehicles[r.vehicle_id].brand }} {{ vehicles[r.vehicle_id].model }}
-              </h5>
-              
-              <ul class="vehicle-info mb-3">
-                <li>
-                  <span><i class="bi bi-calendar-event"></i> <strong>Início</strong></span>
-                  <span>{{ r.start_date }}</span>
-                </li>
-                <li>
-                  <span><i class="bi bi-calendar-check"></i> <strong>Fim</strong></span>
-                  <span>{{ r.end_date }}</span>
-                </li>
-                {% if r.payment_method %}
-                <li>
-                  <span><i class="bi bi-credit-card"></i> <strong>Pagamento</strong></span>
-                  <span class="badge bg-info">{{ r.payment_method }}</span>
-                </li>
-                {% endif %}
-              </ul>
-              
-              <div class="price-tag" style="font-size: 1.3rem; padding: 0.5rem 1rem;">
-                <div class="price-label">Valor Total</div>
-                <div>€ {{ "%.2f"|format(r.total_price) }}</div>
-              </div>
-              
+              <p class="vehicle-kicker">{{ vehicle.category or vehicle.vehicle_type }}</p>
+              <h2 class="card-title">{{ vehicle.brand }} {{ vehicle.model }}</h2>
+              <div class="reservation-dates"><div><span>Retirada</span><strong>{{ reservation.start_date }}</strong></div><div><span>Devolução</span><strong>{{ reservation.end_date }}</strong></div></div>
+              <p class="reservation-price">€ {{ "%.2f"|format(reservation.total_price or 0) }} <small>total</small></p>
               <div class="d-flex gap-2 mt-3">
-                <a href="{{ url_for('editar_reserva', reserva_id=r.id) }}" class="btn btn-primary flex-fill">
-                  <i class="bi bi-pencil"></i> Editar
-                </a>
-                <form method="POST" action="/cancel_reservation/{{ r.id }}" class="flex-fill" onsubmit="return confirm('Tem certeza que deseja cancelar esta reserva?');">
-                  <button class="btn btn-danger w-100">
-                    <i class="bi bi-x-circle"></i> Cancelar
-                  </button>
+                <a href="{{ url_for('editar_reserva', reserva_id=reservation.id) }}" class="btn btn-outline-secondary flex-fill">Alterar datas</a>
+                <form method="post" action="{{ url_for('cancel_reservation', reservation_id=reservation.id) }}" class="flex-fill" data-confirm="Tem certeza que deseja cancelar esta reserva?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline-danger w-100">Cancelar</button>
                 </form>
               </div>
             </div>
-          </div>
+          </article>
         </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    <div class="empty-state">
-      <i class="bi bi-calendar-x"></i>
-      <h4>Você ainda não tem reservas</h4>
-      <p>Explore nossos veículos e faça sua primeira reserva!</p>
-      <a href="/search" class="btn btn-primary mt-3">
-        <i class="bi bi-search"></i> Pesquisar Veículos
-      </a>
-    </div>
-  {% endif %}
-</div>
-
+      {% endif %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <i class="bi bi-calendar2" aria-hidden="true"></i>
+    <h2>Você ainda não tem reservas</h2>
+    <p>Explore os veículos para encontrar uma opção para sua próxima viagem.</p>
+    <a href="{{ url_for('search') }}" class="btn btn-dark-green">Explorar veículos</a>
+  </div>
+{% endif %}
 {% endblock %}

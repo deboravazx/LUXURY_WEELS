@@ -1,24 +1,74 @@
 {% extends "base.html" %}
-{% block title %}Luxury Wheels - Aluguel de Veículos de Luxo{% endblock %}
+{% block title %}Luxury Wheels | Escolha sua próxima viagem{% endblock %}
 {% block content %}
-
-<div class="hero-section">
-  <div class="hero-content">
-    <h1 class="hero-title glow-effect">
-      <i class="bi bi-car-front-fill float-animation"></i> Luxury Wheels
-    </h1>
+<section class="hero-section">
+  <div class="container hero-content">
+    <p class="eyebrow"><span></span> LUXURY WHEELS</p>
+    <h1 class="hero-title">A próxima viagem<br><em>começa aqui.</em></h1>
     <p class="hero-subtitle">
-      <i class="bi bi-star-fill"></i> Veículos de luxo ao seu alcance <i class="bi bi-star-fill"></i><br>
-      Conforto, elegância e performance em cada viagem
+      Explore uma seleção de carros e motos, compare os detalhes e reserve com clareza.
     </p>
     <div class="hero-buttons">
-      <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg me-3 ripple">
-        <i class="bi bi-box-arrow-in-right"></i> Entrar
-      </a>
-      <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg ripple">
-        <i class="bi bi-person-plus"></i> Criar Conta
-      </a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('search') }}" class="btn btn-gold btn-lg">
+          Explorar veículos <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+        </a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-gold btn-lg">
+          Começar agora <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+        </a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">Entrar</a>
+      {% endif %}
+    </div>
+    <div class="hero-note">
+      <span class="hero-note-line"></span>
+      <span>Encontre o veículo certo para o seu caminho.</span>
     </div>
   </div>
-</div>
+</section>
+
+<section class="container experience-section">
+  <div class="section-heading">
+    <p class="eyebrow eyebrow-dark">SIMPLES EM CADA ETAPA</p>
+    <h2>Mais tempo para aproveitar a viagem.</h2>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <article class="feature-card">
+        <span class="feature-number">01</span>
+        <i class="bi bi-search feature-icon" aria-hidden="true"></i>
+        <h3>Encontre</h3>
+        <p>Use os filtros para comparar tipo, categoria e valor diário.</p>
+      </article>
+    </div>
+    <div class="col-md-4">
+      <article class="feature-card">
+        <span class="feature-number">02</span>
+        <i class="bi bi-calendar2-check feature-icon" aria-hidden="true"></i>
+        <h3>Escolha as datas</h3>
+        <p>Confira a disponibilidade e veja o valor calculado para o período.</p>
+      </article>
+    </div>
+    <div class="col-md-4">
+      <article class="feature-card">
+        <span class="feature-number">03</span>
+        <i class="bi bi-key feature-icon" aria-hidden="true"></i>
+        <h3>Reserve</h3>
+        <p>Acompanhe, altere ou cancele os detalhes da sua reserva na sua conta.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="closing-banner">
+  <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4">
+    <div>
+      <p class="eyebrow">SEU PRÓXIMO DESTINO</p>
+      <h2>Pronta para escolher?</h2>
+    </div>
+    <a href="{{ url_for('search') if current_user.is_authenticated else url_for('register') }}" class="btn btn-gold btn-lg">
+      Ver veículos <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+    </a>
+  </div>
+</section>
 {% endblock %}

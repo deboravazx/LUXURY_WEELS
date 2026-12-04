@@ -36,3 +36,8 @@ Thumbs.db
 
 # Environment variables
 .env
+
+# Local configuration and generated artifacts
+.env.local
+.coverage
+.pytest_cache/

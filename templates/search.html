@@ -1,118 +1,85 @@
 {% extends "base.html" %}
-{% block title %}Pesquisar Veículos - Luxury Wheels{% endblock %}
+{% block title %}Veículos | Luxury Wheels{% endblock %}
 {% block content %}
+<section class="page-heading">
+  <p class="eyebrow eyebrow-dark">GARAGEM</p>
+  <h1>Encontre seu próximo veículo.</h1>
+  <p>Filtre a seleção e compare os detalhes com calma.</p>
+</section>
 
-<div class="search-section fade-in">
-  <h2><i class="bi bi-search"></i> Encontre Seu Veículo Ideal</h2>
-  
-  <form method="GET" action="/search" class="row g-3">
+<section class="search-panel">
+  <form method="get" action="{{ url_for('search') }}" class="row g-3 align-items-end">
     <div class="col-md-3">
-      <label class="form-label"><i class="bi bi-tag"></i> Marca</label>
-      <input name="brand" class="form-control" placeholder="Ex: Mercedes, BMW..." value="{{ request.args.get('brand', '') }}">
+      <label for="brand" class="form-label">Marca</label>
+      <input id="brand" name="brand" class="form-control" maxlength="100" placeholder="Ex.: Mercedes" value="{{ request.args.get('brand', '') }}">
     </div>
-    
-    <div class="col-md-3">
-      <label class="form-label"><i class="bi bi-grid"></i> Categoria</label>
-      <input name="category" class="form-control" placeholder="Ex: Esportivo, SUV..." value="{{ request.args.get('category', '') }}">
+    <div class="col-md-2">
+      <label for="category" class="form-label">Categoria</label>
+      <input id="category" name="category" class="form-control" maxlength="50" placeholder="SUV, sedan..." value="{{ request.args.get('category', '') }}">
     </div>
-    
-    <div class="col-md-3">
-      <label class="form-label"><i class="bi bi-car-front"></i> Tipo</label>
-      <select name="vehicle_type" class="form-select">
+    <div class="col-md-2">
+      <label for="vehicle_type" class="form-label">Tipo</label>
+      <select id="vehicle_type" name="vehicle_type" class="form-select">
         <option value="">Todos</option>
         <option value="Carro" {% if request.args.get('vehicle_type') == 'Carro' %}selected{% endif %}>Carro</option>
         <option value="Moto" {% if request.args.get('vehicle_type') == 'Moto' %}selected{% endif %}>Moto</option>
       </select>
     </div>
-    
+    <div class="col-md-2">
+      <label for="max_price" class="form-label">Até €/dia</label>
+      <input id="max_price" name="max_price" type="number" min="0" step="0.01" class="form-control" placeholder="500" value="{{ request.args.get('max_price', '') }}">
+    </div>
+    <div class="col-md-3 d-grid">
+      <button type="submit" class="btn btn-dark-green"><i class="bi bi-search" aria-hidden="true"></i> Aplicar filtros</button>
+    </div>
     <div class="col-md-3">
-      <label class="form-label"><i class="bi bi-cash"></i> Valor máximo (€)</label>
-      <input name="max_price" type="number" step="0.01" class="form-control" placeholder="500.00" value="{{ request.args.get('max_price', '') }}">
+      <label for="start_date" class="form-label">Retirada</label>
+      <input id="start_date" name="start_date" type="date" class="form-control" value="{{ request.args.get('start_date', '') }}">
     </div>
-    
-    <div class="col-md-4">
-      <label class="form-label"><i class="bi bi-calendar-event"></i> Data início</label>
-      <input name="start_date" type="date" class="form-control" value="{{ request.args.get('start_date', '') }}">
-    </div>
-    
-    <div class="col-md-4">
-      <label class="form-label"><i class="bi bi-calendar-check"></i> Data fim</label>
-      <input name="end_date" type="date" class="form-control" value="{{ request.args.get('end_date', '') }}">
-    </div>
-    
-    <div class="col-md-4 d-flex align-items-end">
-      <button type="submit" class="btn btn-primary w-100">
-        <i class="bi bi-search"></i> Pesquisar
-      </button>
+    <div class="col-md-3">
+      <label for="end_date" class="form-label">Devolução</label>
+      <input id="end_date" name="end_date" type="date" class="form-control" value="{{ request.args.get('end_date', '') }}">
     </div>
   </form>
-</div>
+</section>
 
-<div class="mb-3">
-  <h3 class="mb-4">
-    <i class="bi bi-car-front-fill"></i> Veículos Disponíveis
-    <span class="badge bg-primary">{{ vehicles|length }}</span>
-  </h3>
+<div class="results-heading">
+  <h2>Veículos disponíveis</h2>
+  <span class="results-count">{{ vehicles|length }} resultado(s)</span>
 </div>
 
 {% if vehicles %}
-  <div class="row">
+  <div class="row g-4">
     {% for vehicle in vehicles %}
-      <div class="col-md-4 mb-4 scroll-reveal">
-        <div class="card h-100 fade-in card-3d" style="position: relative;">
-          <div class="vehicle-badge">
-            {{ "%.0f"|format(vehicle.daily_rate) }}€/dia
+      <div class="col-md-6 col-xl-4">
+        <article class="card vehicle-card h-100">
+          <div class="vehicle-image-wrap">
+            {% set image_url = vehicle.image_url|safe_image_url %}
+            <img src="{{ image_url or url_for('static', filename='img/vehicle-placeholder.svg') }}" data-fallback="{{ url_for('static', filename='img/vehicle-placeholder.svg') }}" class="card-img-top" alt="{{ vehicle.brand }} {{ vehicle.model }}" loading="lazy">
+            <span class="vehicle-badge">€ {{ "%.2f"|format(vehicle.daily_rate) }} <small>/ dia</small></span>
           </div>
-          
-          {% if vehicle.image_url %}
-            <img src="{{ vehicle.image_url }}" class="card-img-top" alt="{{ vehicle.brand }} {{ vehicle.model }}" onerror="this.src='https://via.placeholder.com/400x220?text=Sem+Imagem'">
-          {% else %}
-            <img src="https://via.placeholder.com/400x220?text={{ vehicle.brand }}+{{ vehicle.model }}" class="card-img-top" alt="Placeholder">
-          {% endif %}
-          
           <div class="card-body">
-            <h5 class="card-title">
-              <i class="bi bi-star-fill" style="color: var(--gold-color);"></i>
-              {{ vehicle.brand }} {{ vehicle.model }}
-            </h5>
-            
-            <ul class="vehicle-info">
-              <li>
-                <span><i class="bi bi-car-front"></i> <strong>Tipo:</strong></span>
-                <span class="badge bg-secondary">{{ vehicle.vehicle_type }}</span>
-              </li>
-              <li>
-                <span><i class="bi bi-gear"></i> <strong>Transmissão:</strong></span>
-                <span>{{ vehicle.transmission }}</span>
-              </li>
-              <li>
-                <span><i class="bi bi-people"></i> <strong>Capacidade:</strong></span>
-                <span>{{ vehicle.people_capacity }} pessoas</span>
-              </li>
-              {% if vehicle.category %}
-              <li>
-                <span><i class="bi bi-tags"></i> <strong>Categoria:</strong></span>
-                <span class="badge bg-info">{{ vehicle.category }}</span>
-              </li>
-              {% endif %}
+            <p class="vehicle-kicker">{{ vehicle.category or vehicle.vehicle_type }}</p>
+            <h3 class="card-title">{{ vehicle.brand }} {{ vehicle.model }}</h3>
+            <ul class="vehicle-specs">
+              <li><i class="bi bi-car-front" aria-hidden="true"></i> {{ vehicle.vehicle_type }}</li>
+              <li><i class="bi bi-gear" aria-hidden="true"></i> {{ vehicle.transmission or "Transmissão não informada" }}</li>
+              {% if vehicle.people_capacity %}<li><i class="bi bi-people" aria-hidden="true"></i> Até {{ vehicle.people_capacity }} pessoas</li>{% endif %}
             </ul>
-            
-            <div class="d-grid gap-2 mt-3">
-              <a href="/reserve?vehicle_id={{ vehicle.id }}" class="btn btn-success ripple">
-                <i class="bi bi-calendar-check"></i> Reservar Agora
-              </a>
-            </div>
+            <a href="{{ url_for('reserve', vehicle_id=vehicle.id) }}" class="btn btn-dark-green w-100">Ver disponibilidade <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            {% if current_user.is_admin %}
+              <a href="{{ url_for('editar_veiculo', vehicle_id=vehicle.id) }}" class="btn btn-link w-100 mt-2">Editar cadastro do veículo</a>
+            {% endif %}
           </div>
-        </div>
+        </article>
       </div>
     {% endfor %}
   </div>
 {% else %}
   <div class="empty-state">
-    <i class="bi bi-search"></i>
-    <h4>Nenhum veículo encontrado</h4>
-    <p>Tente ajustar os filtros de pesquisa</p>
+    <i class="bi bi-car-front" aria-hidden="true"></i>
+    <h2>Nenhum veículo encontrado</h2>
+    <p>Tente alterar os filtros ou as datas da pesquisa.</p>
   </div>
 {% endif %}
-
 {% endblock %}

@@ -1,162 +1,61 @@
 {% extends "base.html" %}
-{% block title %}Reservar - {{ vehicle.brand }} {{ vehicle.model }}{% endblock %}
+{% block title %}Reservar {{ vehicle.brand }} {{ vehicle.model }} | Luxury Wheels{% endblock %}
 {% block content %}
-
-<div class="container mt-4 fade-in">
-  <div class="text-center mb-4">
-    <h2>
-      <i class="bi bi-calendar-check-fill" style="color: var(--success-color);"></i>
-      Reservar Veículo
-    </h2>
+<section class="page-heading">
+  <p class="eyebrow eyebrow-dark">RESERVA</p>
+  <h1>Confira os detalhes da sua escolha.</h1>
+</section>
+<div class="row g-4 align-items-start">
+  <div class="col-lg-6">
+    <article class="card vehicle-detail-card">
+      {% set image_url = vehicle.image_url|safe_image_url %}
+      <img src="{{ image_url or url_for('static', filename='img/vehicle-placeholder.svg') }}" data-fallback="{{ url_for('static', filename='img/vehicle-placeholder.svg') }}" alt="{{ vehicle.brand }} {{ vehicle.model }}" class="detail-image">
+      <div class="card-body">
+        <p class="vehicle-kicker">{{ vehicle.category or vehicle.vehicle_type }}</p>
+        <h2 class="card-title">{{ vehicle.brand }} {{ vehicle.model }}</h2>
+        <p class="detail-price">€ {{ "%.2f"|format(vehicle.daily_rate) }} <span>/ diária</span></p>
+        <ul class="vehicle-specs">
+          <li><i class="bi bi-car-front" aria-hidden="true"></i> {{ vehicle.vehicle_type }}</li>
+          <li><i class="bi bi-gear" aria-hidden="true"></i> {{ vehicle.transmission or "Transmissão não informada" }}</li>
+          {% if vehicle.people_capacity %}<li><i class="bi bi-people" aria-hidden="true"></i> Até {{ vehicle.people_capacity }} pessoas</li>{% endif %}
+        </ul>
+      </div>
+    </article>
   </div>
-
-  <div class="row">
-    <div class="col-lg-6 mb-4">
-      <div class="card">
-        {% if vehicle.image_url %}
-          <img src="{{ vehicle.image_url }}" alt="{{ vehicle.brand }} {{ vehicle.model }}" class="card-img-top" style="height: 300px; object-fit: cover;" onerror="this.src='https://via.placeholder.com/600x300?text=Sem+Imagem'">
-        {% else %}
-          <img src="https://via.placeholder.com/600x300?text={{ vehicle.brand }}+{{ vehicle.model }}" class="card-img-top" alt="Placeholder">
-        {% endif %}
-        
-        <div class="card-body">
-          <h4 class="card-title">
-            <i class="bi bi-star-fill" style="color: var(--gold-color);"></i>
-            {{ vehicle.brand }} {{ vehicle.model }}
-          </h4>
-          
-          <div class="price-tag mt-3">
-            <div class="price-label">Diária a partir de</div>
-            <div>€ {{ "%.2f"|format(vehicle.daily_rate) }}</div>
-          </div>
-          
-          <ul class="vehicle-info mt-3">
-            <li>
-              <span><i class="bi bi-car-front"></i> <strong>Tipo</strong></span>
-              <span class="badge bg-secondary">{{ vehicle.vehicle_type }}</span>
-            </li>
-            <li>
-              <span><i class="bi bi-gear"></i> <strong>Transmissão</strong></span>
-              <span>{{ vehicle.transmission }}</span>
-            </li>
-            <li>
-              <span><i class="bi bi-people"></i> <strong>Capacidade</strong></span>
-              <span>{{ vehicle.people_capacity }} pessoas</span>
-            </li>
-            {% if vehicle.category %}
-            <li>
-              <span><i class="bi bi-tags"></i> <strong>Categoria</strong></span>
-              <span class="badge bg-info">{{ vehicle.category }}</span>
-            </li>
-            {% endif %}
-          </ul>
+  <div class="col-lg-6">
+    <div class="booking-card">
+      <h2>Período da reserva</h2>
+      <form method="post" action="{{ url_for('reserve') }}" id="reserveForm" data-daily-rate="{{ vehicle.daily_rate }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="vehicle_id" value="{{ vehicle.id }}">
+        <div class="mb-3">
+          <label for="start_date" class="form-label">Data de retirada</label>
+          <input type="date" name="start_date" id="start_date" class="form-control" required>
         </div>
-      </div>
-    </div>
-
-    <div class="col-lg-6">
-      <div class="card">
-        <div class="card-body">
-          <h5 class="card-title mb-4">
-            <i class="bi bi-clipboard-check"></i> Detalhes da Reserva
-          </h5>
-          
-          <form method="POST" id="reserveForm">
-            <input type="hidden" name="vehicle_id" value="{{ vehicle.id }}">
-
-            <div class="mb-3">
-              <label class="form-label">
-                <i class="bi bi-calendar-event"></i> Data de Início
-              </label>
-              <input type="date" name="start_date" id="start_date" class="form-control" required>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label">
-                <i class="bi bi-calendar-check"></i> Data de Fim
-              </label>
-              <input type="date" name="end_date" id="end_date" class="form-control" required>
-            </div>
-
-            <div class="mb-4">
-              <label class="form-label">
-                <i class="bi bi-credit-card"></i> Forma de Pagamento
-              </label>
-              <select name="payment" class="form-select" required>
-                <option value="">Selecionar...</option>
-                <option value="Cartão de Crédito">
-                  <i class="bi bi-credit-card"></i> Cartão de Crédito
-                </option>
-                <option value="PayPal">
-                  <i class="bi bi-paypal"></i> PayPal
-                </option>
-                <option value="Multibanco">
-                  <i class="bi bi-bank"></i> Multibanco
-                </option>
-              </select>
-            </div>
-
-            <div class="alert alert-info" id="priceCalculation" style="display: none;">
-              <h6><i class="bi bi-calculator"></i> Resumo do Valor:</h6>
-              <p class="mb-1"><strong>Dias:</strong> <span id="days">0</span></p>
-              <p class="mb-1"><strong>Valor da diária:</strong> € {{ "%.2f"|format(vehicle.daily_rate) }}</p>
-              <hr>
-              <h5><strong>Total:</strong> € <span id="totalPrice">0.00</span></h5>
-            </div>
-
-            <div class="d-grid gap-2">
-              <button type="submit" class="btn btn-success btn-lg">
-                <i class="bi bi-check-circle"></i> Confirmar Reserva
-              </button>
-              <a href="/search" class="btn btn-secondary">
-                <i class="bi bi-arrow-left"></i> Voltar à Pesquisa
-              </a>
-            </div>
-          </form>
+        <div class="mb-3">
+          <label for="end_date" class="form-label">Data de devolução</label>
+          <input type="date" name="end_date" id="end_date" class="form-control" required>
         </div>
-      </div>
+        <div class="mb-4">
+          <label for="payment" class="form-label">Forma de pagamento</label>
+          <select name="payment" id="payment" class="form-select" required>
+            <option value="">Selecione</option>
+            <option value="Cartão de Crédito">Cartão de crédito</option>
+            <option value="PayPal">PayPal</option>
+            <option value="Multibanco">Multibanco</option>
+          </select>
+        </div>
+        <div class="price-summary d-none" id="priceCalculation" aria-live="polite">
+          <div><span>Dias</span><strong id="days">0</strong></div>
+          <div><span>Diária</span><strong>€ {{ "%.2f"|format(vehicle.daily_rate) }}</strong></div>
+          <hr>
+          <div class="price-total"><span>Total estimado</span><strong>€ <span id="totalPrice">0.00</span></strong></div>
+          <p>O valor final é recalculado no servidor antes da confirmação.</p>
+        </div>
+        <button type="submit" class="btn btn-dark-green w-100 mt-3">Confirmar reserva <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+        <a href="{{ url_for('search') }}" class="btn btn-link w-100 mt-2">Voltar aos veículos</a>
+      </form>
     </div>
   </div>
 </div>
-
-{% endblock %}
-
-{% block extra_js %}
-<script>
-  const dailyRate = {{ vehicle.daily_rate }};
-  const startDateInput = document.getElementById('start_date');
-  const endDateInput = document.getElementById('end_date');
-  const priceCalc = document.getElementById('priceCalculation');
-  const daysSpan = document.getElementById('days');
-  const totalPriceSpan = document.getElementById('totalPrice');
-
-  function calculatePrice() {
-    const startDate = new Date(startDateInput.value);
-    const endDate = new Date(endDateInput.value);
-    
-    if (startDate && endDate && endDate >= startDate) {
-      const diffTime = Math.abs(endDate - startDate);
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      const total = diffDays * dailyRate;
-      
-      daysSpan.textContent = diffDays;
-      totalPriceSpan.textContent = total.toFixed(2);
-      priceCalc.style.display = 'block';
-    } else {
-      priceCalc.style.display = 'none';
-    }
-  }
-
-  startDateInput.addEventListener('change', calculatePrice);
-  endDateInput.addEventListener('change', calculatePrice);
-  
-  // Set minimum date to today
-  const today = new Date().toISOString().split('T')[0];
-  startDateInput.min = today;
-  endDateInput.min = today;
-  
-  startDateInput.addEventListener('change', function() {
-    endDateInput.min = this.value;
-  });
-</script>
 {% endblock %}

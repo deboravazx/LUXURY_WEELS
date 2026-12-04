@@ -1,39 +1,29 @@
 {% extends "base.html" %}
-{% block title %}Criar Conta - Luxury Wheels{% endblock %}
+{% block title %}Criar conta | Luxury Wheels{% endblock %}
 {% block content %}
-
-<div class="auth-container fade-in">
-  <div class="text-center mb-4">
-    <h2>Crie Sua Conta</h2>
-    <p class="text-muted">Junte-se à Luxury Wheels hoje</p>
+<section class="auth-wrap">
+  <div class="auth-intro">
+    <p class="eyebrow eyebrow-dark">COMECE POR AQUI</p>
+    <h1>Uma conta. Todas as suas reservas.</h1>
+    <p>Crie seu acesso para explorar veículos e acompanhar suas escolhas.</p>
   </div>
-  
-  <form method="POST">
-    <div class="mb-3">
-      <label class="form-label">
-        <i class="bi bi-person"></i> Usuário
-      </label>
-      <input name="username" class="form-control" placeholder="Escolha um nome de usuário" required autofocus>
-      <small class="text-muted">Mínimo 3 caracteres</small>
-    </div>
-    
-    <div class="mb-4">
-      <label class="form-label">
-        <i class="bi bi-lock"></i> Senha
-      </label>
-      <input name="password" type="password" class="form-control" placeholder="Crie uma senha segura" required>
-      <small class="text-muted">Mínimo 6 caracteres</small>
-    </div>
-    
-    <button type="submit" class="btn btn-success w-100 mb-3">
-      <i class="bi bi-check-circle"></i> Criar Conta
-    </button>
-    
-    <div class="text-center">
-      <p class="text-muted mb-0">Já tem uma conta?</p>
-      <a href="/login" class="btn btn-link">Fazer login</a>
-    </div>
-  </form>
-</div>
-
+  <div class="auth-container">
+    <h2>Criar conta</h2>
+    <form method="post" action="{{ url_for('register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label for="username" class="form-label">Nome de usuário</label>
+        <input id="username" name="username" class="form-control" autocomplete="username" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" required autofocus>
+        <small class="form-text">Use letras, números, ponto, hífen ou sublinhado.</small>
+      </div>
+      <div class="mb-4">
+        <label for="password" class="form-label">Senha</label>
+        <input id="password" name="password" type="password" class="form-control" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <small class="form-text">Use pelo menos 12 caracteres.</small>
+      </div>
+      <button type="submit" class="btn btn-dark-green w-100">Criar conta <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+      <p class="auth-switch">Já tem uma conta? <a href="{{ url_for('login') }}">Entrar</a></p>
+    </form>
+  </div>
+</section>
 {% endblock %}
